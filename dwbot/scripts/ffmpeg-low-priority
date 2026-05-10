@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REAL_FFMPEG="${FFMPEG_REAL_BINARY:-}"
+if [ -z "$REAL_FFMPEG" ]; then
+  REAL_FFMPEG="$(command -v ffmpeg || true)"
+fi
+
+if [ -z "$REAL_FFMPEG" ]; then
+  echo "ffmpeg was not found in PATH" >&2
+  exit 127
+fi
+
+if [ "$(readlink -f "$REAL_FFMPEG" 2>/dev/null || printf '%s' "$REAL_FFMPEG")" = \
+     "$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")" ]; then
+  REAL_FFMPEG="/usr/bin/ffmpeg"
+fi
+
+cmd=()
+if [ "${FFMPEG_IONICE:-1}" != "0" ] && command -v ionice >/dev/null 2>&1; then
+  cmd+=(ionice -c "${FFMPEG_IONICE_CLASS:-2}" -n "${FFMPEG_IONICE_LEVEL:-7}")
+fi
+
+if [ "${FFMPEG_NICE:-10}" != "0" ] && command -v nice >/dev/null 2>&1; then
+  cmd+=(nice -n "${FFMPEG_NICE:-10}")
+fi
+
+exec "${cmd[@]}" "$REAL_FFMPEG" "$@"
