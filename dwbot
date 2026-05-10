@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BOT_DIR="${DWBOT_DIR:-/opt/download-bot}"
+
+if [ ! -d "$BOT_DIR" ]; then
+  BOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+
+case "${1:-}" in
+  -h|--help)
+    echo "Usage: dwbot"
+    echo "Starts the Telegram download bot from: $BOT_DIR"
+    exit 0
+    ;;
+esac
+
+cd "$BOT_DIR"
+exec python3 run.py

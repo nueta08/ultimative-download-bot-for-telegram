@@ -1,0 +1,7 @@
+aiogram==3.27.0
+curl-cffi>=0.11,<0.15
+pydantic-settings==2.14.0
+redis==5.3.1
+yt-dlp==2026.3.17
+python-dotenv==1.2.2
+spotdl==4.4.4
